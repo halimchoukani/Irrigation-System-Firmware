@@ -2,7 +2,7 @@
 config.py - Environment-based configuration for the Python backend service.
 
 Loads settings from a local `.env` file (via python-dotenv) without ever
-hardcoding real HiveMQ Cloud or Firebase Admin SDK credentials.
+hardcoding real HiveMQ Cloud or Firebase Admin SDK credentials..
 """
 
 import os

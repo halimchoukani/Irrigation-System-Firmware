@@ -1,4 +1,4 @@
-# Smart Irrigation System – Complete IoT Solution f
+# Smart Irrigation System – Complete IoT Solution 
 
 A clean, modular, well-documented Smart Irrigation System built with **ESP32 (MicroPython)**, **HiveMQ Cloud MQTT (TLS)**, **Python 3 Backend**, and **Firebase Realtime Database**, designed to integrate cleanly with an existing **Flutter** mobile application.
 

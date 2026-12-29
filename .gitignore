@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+*.env
+!backend/.env.example
+*firebase*adminsdk*.json
+serviceAccountKey.json
+firmware/config_local.py
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -28,7 +28,7 @@ class RelayController:
         if gpio is not None:
             self._gpio = gpio
         else:
-            from machine import Pin
+            from machine import Pin  # type: ignore
 
             # Set the initial output level to OFF before configuring as active driver.
             off_level = 1 if self.active_low else 0

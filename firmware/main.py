@@ -14,7 +14,9 @@ Key safety guarantees:
 import time
 
 import config
+from communication.ble_provisioning import BLEProvisioningManager
 from communication.mqtt_manager import MQTTManager
+from communication.wifi_credentials import WiFiCredentialStore
 from communication.wifi_manager import WiFiManager
 from core.irrigation_controller import IrrigationController
 from core.safety_manager import SafetyManager
@@ -34,7 +36,7 @@ def _create_watchdog():
     if not config.ENABLE_WATCHDOG:
         return None
     try:
-        from machine import WDT
+        from machine import WDT  # type: ignore
 
         wdt = WDT(timeout=config.WATCHDOG_TIMEOUT_MS)
         info("WDT", "Hardware watchdog enabled ({} ms).".format(config.WATCHDOG_TIMEOUT_MS))
@@ -113,12 +115,18 @@ def build_system():
         lcd=lcd,
     )
 
-    # 4. Initialize network communication (optional for local autonomous control).
+    # 4. Initialize network communication and BLE Wi-Fi provisioning.
+    cred_store = WiFiCredentialStore(filepath=config.WIFI_CREDENTIALS_FILE)
     wifi = WiFiManager(
-        ssid=config.WIFI_SSID,
-        password=config.WIFI_PASSWORD,
         connect_timeout_s=config.WIFI_CONNECT_TIMEOUT_S,
         retry_interval_s=config.WIFI_RETRY_INTERVAL_S,
+        credential_store=cred_store,
+    )
+    ble = BLEProvisioningManager(
+        wifi_manager=wifi,
+        device_name=config.BLE_DEVICE_NAME,
+        connect_timeout_s=config.BLE_CONNECT_TIMEOUT_S,
+        stop_on_connect=config.BLE_STOP_ON_CONNECT,
     )
     mqtt = MQTTManager(
         device_id=config.DEVICE_ID,
@@ -140,7 +148,7 @@ def build_system():
         on_settings=system.handle_settings_update,
     )
 
-    return system, wifi, mqtt
+    return system, wifi, mqtt, ble
 
 
 def main():
@@ -148,9 +156,12 @@ def main():
     set_level(config.LOG_LEVEL)
     info("MAIN", "Starting Smart Irrigation firmware ({})".format(config.DEVICE_ID))
 
-    system, wifi, mqtt = build_system()
+    system, wifi, mqtt, ble = build_system()
     wdt = _create_watchdog()
     ntp_synced = False
+
+    if config.BLE_PROVISIONING_ENABLED and not wifi.has_credentials():
+        ble.start()
 
     last_sensor_ms = None
     last_telemetry_ms = None
@@ -177,7 +188,19 @@ def main():
                 last_lcd_ms = current_ms
                 system.update_display()
 
-            # 3. Maintain Wi-Fi and MQTT without blocking local safety logic.
+            # 3. Maintain BLE provisioning, Wi-Fi, and MQTT without blocking local safety.
+            if config.BLE_PROVISIONING_ENABLED:
+                if (
+                    not wifi.is_connected()
+                    and not ble.is_active()
+                    and (
+                        not wifi.has_credentials()
+                        or wifi.failed_attempts >= config.BLE_FALLBACK_AFTER_ATTEMPTS
+                    )
+                ):
+                    ble.start()
+                ble.step()
+
             if wifi.ensure_connected():
                 if not ntp_synced:
                     ntp_synced = wifi.sync_time_ntp()
@@ -204,6 +227,7 @@ def main():
         error("MAIN", "Unrecoverable system error: {}".format(exc))
     finally:
         system.shutdown_safe()
+        ble.stop()
         mqtt.disconnect()
 
 

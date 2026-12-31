@@ -13,7 +13,7 @@ gc.collect()
 
 # Disable verbose vendor OS debug logs if supported by the MicroPython build.
 try:
-    import esp
+    import esp  # type: ignore
     esp.osdebug(None)
 except ImportError:
     pass

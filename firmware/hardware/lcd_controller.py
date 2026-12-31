@@ -47,7 +47,7 @@ class LCDController:
         self._last_lines = [""] * rows
 
         try:
-            from machine import I2C, Pin
+            from machine import I2C, Pin  # type: ignore
 
             self._i2c = I2C(0, scl=Pin(scl_pin), sda=Pin(sda_pin), freq=freq)
             devices = self._i2c.scan()

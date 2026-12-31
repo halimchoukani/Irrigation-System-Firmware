@@ -59,7 +59,7 @@ class WaterLevelSensor:
         if reader is not None:
             self._reader = reader
         else:
-            from machine import ADC, Pin
+            from machine import ADC, Pin  # type: ignore
 
             if self.mode == "ANALOG":
                 self._reader = ADC(Pin(pin))

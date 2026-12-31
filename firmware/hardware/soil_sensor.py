@@ -51,7 +51,7 @@ class SoilSensor:
         if adc is not None:
             self._adc = adc
         else:
-            from machine import ADC, Pin
+            from machine import ADC, Pin  # type: ignore
 
             self._adc = ADC(Pin(pin))
             # ATTN_11DB allows reading roughly 0V - 3.3V across the 12-bit range (0-4095).

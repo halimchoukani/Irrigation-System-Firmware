@@ -67,7 +67,7 @@ class MQTTManager:
 
     def _build_client(self):
         """Create a new MicroPython `umqtt.simple.MQTTClient` instance."""
-        from umqtt.simple import MQTTClient
+        from umqtt.simple import MQTTClient  # type: ignore
 
         ssl_params = {"server_hostname": self.broker} if self.use_tls else {}
         client = MQTTClient(

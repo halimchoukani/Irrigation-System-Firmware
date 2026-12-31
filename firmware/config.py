@@ -13,12 +13,19 @@ IMPORTANT:
 DEVICE_ID = "device01"
 
 # ---------------------------------------------------------------------------
-# Wi-Fi Configuration (replace locally on the ESP32, do not commit secrets)
+# Wi-Fi & BLE Provisioning Configuration
+# Credentials are provisioned at runtime over BLE from the Flutter app and
+# persisted in flash storage (never hardcoded in source files).
 # ---------------------------------------------------------------------------
-WIFI_SSID = "YOUR_WIFI_SSID"
-WIFI_PASSWORD = "YOUR_WIFI_PASSWORD"
+WIFI_CREDENTIALS_FILE = "wifi_credentials.json"
 WIFI_CONNECT_TIMEOUT_S = 15
 WIFI_RETRY_INTERVAL_S = 10
+
+BLE_PROVISIONING_ENABLED = True
+BLE_DEVICE_NAME = "SmartIrrigation-" + DEVICE_ID
+BLE_CONNECT_TIMEOUT_S = 20
+BLE_STOP_ON_CONNECT = True
+BLE_FALLBACK_AFTER_ATTEMPTS = 3  # Re-enable BLE if saved Wi-Fi fails repeatedly
 
 # ---------------------------------------------------------------------------
 # HiveMQ Cloud MQTT Configuration (TLS on port 8883)

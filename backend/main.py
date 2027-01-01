@@ -2,7 +2,7 @@
 main.py - Entry point for the Smart Irrigation Python backend service.
 
 Run from the `backend/` folder after creating `.env` from `.env.example`:
-    python main.py
+    python main.py test test
 """
 
 import logging
@@ -12,7 +12,6 @@ from config import BackendConfig
 from firebase_service import FirebaseService
 from mqtt_client import IrrigationMQTTClient
 from telemetry_handler import TelemetryHandler
-
 
 def configure_logging(level_name: str) -> None:
     """Configure structured console logging for the backend service."""

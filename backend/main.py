@@ -2,7 +2,7 @@
 main.py - Entry point for the Smart Irrigation Python backend service.
 
 Run from the `backend/` folder after creating `.env` from `.env.example`:
-    python main.py test test
+    python main.py 
 """
 
 import logging
